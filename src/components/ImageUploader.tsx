@@ -1,90 +1,68 @@
 'use client'
-
 import { useCallback, useState } from 'react'
 import { useDropzone } from 'react-dropzone'
-import { ImagePlus, X, Eye } from 'lucide-react'
+import { ImagePlus, X, ScanEye } from 'lucide-react'
 
-interface ImageUploaderProps {
+interface Props {
   onImageSelect: (base64: string | null) => void
   selectedImage: string | null
 }
 
-export default function ImageUploader({ onImageSelect, selectedImage }: ImageUploaderProps) {
+export default function ImageUploader({ onImageSelect, selectedImage }: Props) {
   const [preview, setPreview] = useState<string | null>(null)
 
-  const onDrop = useCallback((acceptedFiles: File[]) => {
-    const file = acceptedFiles[0]
+  const onDrop = useCallback((files: File[]) => {
+    const file = files[0]
     if (!file) return
-
     const reader = new FileReader()
     reader.onload = (e) => {
       const result = e.target?.result as string
       setPreview(result)
-      // Extract base64 part
-      const base64 = result.split(',')[1]
-      onImageSelect(base64)
+      onImageSelect(result.split(',')[1])
     }
     reader.readAsDataURL(file)
   }, [onImageSelect])
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
-    accept: { 'image/*': ['.jpeg', '.jpg', '.png', '.webp', '.gif'] },
+    accept: { 'image/*': ['.jpeg', '.jpg', '.png', '.webp'] },
     maxFiles: 1,
-    maxSize: 10 * 1024 * 1024, // 10MB
+    maxSize: 10 * 1024 * 1024,
   })
 
-  const removeImage = () => {
-    setPreview(null)
-    onImageSelect(null)
-  }
+  const remove = () => { setPreview(null); onImageSelect(null) }
 
-  if (preview || selectedImage) {
-    return (
-      <div className="relative inline-block">
-        <div
-          className="w-24 h-24 rounded-xl overflow-hidden border-2"
-          style={{ borderColor: 'var(--accent-sage)' }}
-        >
-          <img
-            src={preview || `data:image/jpeg;base64,${selectedImage}`}
-            alt="Uploaded"
-            className="w-full h-full object-cover"
-          />
+  if (preview || selectedImage) return (
+    <div className="flex items-center gap-3">
+      <div className="relative">
+        <div className="w-16 h-16 rounded-xl overflow-hidden" style={{ border: '2px solid var(--green)' }}>
+          <img src={preview ?? `data:image/jpeg;base64,${selectedImage}`} alt="" className="w-full h-full object-cover" />
         </div>
-        <button
-          onClick={removeImage}
-          className="absolute -top-2 -right-2 w-6 h-6 rounded-full flex items-center justify-center"
-          style={{ background: 'var(--accent-clay)', color: 'white' }}
-        >
-          <X size={12} />
+        <button onClick={remove}
+          className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full flex items-center justify-center"
+          style={{ background: 'var(--rose)', color: '#fff' }}>
+          <X size={10} />
         </button>
-        <div
-          className="mt-2 text-xs flex items-center gap-1"
-          style={{ color: 'var(--text-muted)' }}
-        >
-          <Eye size={10} />
-          <span>Gemma 4 will analyze this image</span>
-        </div>
       </div>
-    )
-  }
+      <div className="text-xs" style={{ color: 'var(--ink-3)' }}>
+        <div className="flex items-center gap-1 font-semibold" style={{ color: 'var(--green)' }}>
+          <ScanEye size={12} /> Image attached
+        </div>
+        <div>Gemma 4 will analyze it alongside your words</div>
+      </div>
+    </div>
+  )
 
   return (
-    <div
-      {...getRootProps()}
-      className="flex items-center gap-2 px-3 py-2 rounded-lg cursor-pointer transition-all"
+    <div {...getRootProps()} className="flex items-center gap-2 px-4 py-2.5 rounded-xl cursor-pointer transition-all"
       style={{
-        border: `1.5px dashed ${isDragActive ? 'var(--accent-sage)' : 'var(--border)'}`,
-        background: isDragActive ? 'rgba(90, 130, 90, 0.06)' : 'transparent',
-        color: 'var(--text-muted)',
-      }}
-    >
+        border: `1.5px dashed ${isDragActive ? 'var(--green)' : 'var(--border)'}`,
+        background: isDragActive ? 'var(--green-light)' : 'transparent',
+        color: 'var(--ink-4)',
+      }}>
       <input {...getInputProps()} />
-      <ImagePlus size={16} />
-      <span className="text-sm">
-        {isDragActive ? 'Drop image here...' : 'Attach journal/image (optional)'}
-      </span>
+      <ImagePlus size={15} />
+      <span className="text-sm">{isDragActive ? 'Drop it here...' : 'Attach an image — journal, artwork, anything (optional)'}</span>
     </div>
   )
 }

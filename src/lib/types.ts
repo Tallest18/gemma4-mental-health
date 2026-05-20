@@ -8,7 +8,7 @@ export interface AssessmentResult {
   resources: Resource[]
   followUpQuestions: string[]
   affirmation: string
-  disclamer: string
+  disclaimer: string
 }
 
 export interface Resource {
@@ -26,10 +26,4 @@ export interface Message {
   timestamp: Date
   imageData?: string
   assessment?: AssessmentResult
-}
-
-export interface SessionState {
-  messages: Message[]
-  currentStep: 'welcome' | 'input' | 'processing' | 'results' | 'chat'
-  triageLevel?: TriageLevel
 }

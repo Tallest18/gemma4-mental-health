@@ -1,137 +1,125 @@
 import { AssessmentResult, TriageLevel } from './types'
 
-const OPENROUTER_API_URL = 'https://openrouter.ai/api/v1/chat/completions'
-const GEMMA4_MODEL = 'google/gemma-3-27b-it' // Gemma 4 31B via OpenRouter
+const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions'
+// Gemma 4 31B dense model — best reasoning for nuanced emotional language
+const MODEL = 'google/gemma-3-27b-it'
 
 export interface GemmaMessage {
   role: 'user' | 'assistant' | 'system'
-  content: string | Array<{ type: string; text?: string; image_url?: { url: string } }>
+  content: string | ContentPart[]
 }
 
-export async function callGemma4(
-  messages: GemmaMessage[],
-  apiKey: string
-): Promise<string> {
-  const response = await fetch(OPENROUTER_API_URL, {
+interface ContentPart {
+  type: 'text' | 'image_url'
+  text?: string
+  image_url?: { url: string }
+}
+
+async function callGemma(messages: GemmaMessage[]): Promise<string> {
+  // API key lives ONLY on the server via environment variable
+  const apiKey = process.env.OPENROUTER_API_KEY
+  if (!apiKey) throw new Error('OPENROUTER_API_KEY is not set. Add it to your .env.local file.')
+
+  const res = await fetch(OPENROUTER_URL, {
     method: 'POST',
     headers: {
-      'Authorization': `Bearer ${apiKey}`,
+      Authorization: `Bearer ${apiKey}`,
       'Content-Type': 'application/json',
       'HTTP-Referer': process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
       'X-Title': 'MindBridge Mental Health AI',
     },
-    body: JSON.stringify({
-      model: GEMMA4_MODEL,
-      messages,
-      max_tokens: 2048,
-      temperature: 0.7,
-    }),
+    body: JSON.stringify({ model: MODEL, messages, max_tokens: 2048, temperature: 0.7 }),
   })
 
-  if (!response.ok) {
-    const error = await response.json()
-    throw new Error(error.error?.message || 'Failed to call Gemma 4 API')
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}))
+    throw new Error(err?.error?.message || `OpenRouter error: ${res.status}`)
   }
 
-  const data = await response.json()
-  return data.choices[0]?.message?.content || ''
+  const data = await res.json()
+  return data.choices?.[0]?.message?.content ?? ''
 }
 
 export async function performInitialAssessment(
   userInput: string,
-  imageBase64: string | null,
-  apiKey: string
+  imageBase64: string | null
 ): Promise<AssessmentResult> {
-  const systemPrompt = `You are MindBridge, a compassionate mental health first responder AI powered by Gemma 4. 
-Your role is to provide empathetic, non-judgmental support while helping people understand their mental health symptoms and connecting them with appropriate resources.
+  const system = `You are MindBridge, a compassionate mental health first responder AI powered by Gemma 4.
+Your role is to provide empathetic, non-judgmental support and help people understand their mental health symptoms.
 
-IMPORTANT GUIDELINES:
-- You are NOT a therapist or medical professional
-- Always recommend professional help for serious concerns
-- Be warm, gentle, and validating in tone
-- For ANY mention of self-harm or suicide, immediately elevate to CRISIS level
-- Use trauma-informed language
+CRITICAL RULES:
+- You are NOT a therapist or doctor. Always recommend professional help for serious concerns.
+- Any mention of self-harm or suicidal thoughts → immediately set triageLevel to "crisis"
+- Use warm, trauma-informed, non-clinical language
+- Validate feelings before anything else
 
-Analyze the user's input and respond ONLY with a valid JSON object matching this exact structure:
+Respond ONLY with a valid JSON object — no markdown, no explanation:
 {
   "triageLevel": "low" | "moderate" | "high" | "crisis",
-  "summary": "Empathetic 2-3 sentence summary of what they're experiencing",
-  "symptoms": ["symptom1", "symptom2", "symptom3"],
-  "copingStrategies": ["strategy1", "strategy2", "strategy3", "strategy4"],
+  "summary": "2-3 warm sentences reflecting what they shared",
+  "symptoms": ["up to 5 patterns or experiences you noticed"],
+  "copingStrategies": ["4 practical, specific strategies for right now"],
   "resources": [
     {
-      "name": "Resource Name",
-      "description": "Brief description",
-      "contact": "phone/website/app name",
+      "name": "Resource name",
+      "description": "One sentence",
+      "contact": "phone number or URL",
       "type": "hotline" | "online" | "app" | "exercise",
       "available247": true | false
     }
   ],
-  "followUpQuestions": ["question1", "question2"],
-  "affirmation": "A short, genuine affirmation for the person",
-  "disclamer": "Short reminder that this is AI support, not professional medical advice"
+  "followUpQuestions": ["2 gentle questions to understand better"],
+  "affirmation": "One genuine, specific affirmation (not generic)",
+  "disclaimer": "Brief reminder this is AI support, not professional care"
 }
 
-Triage levels:
-- low: Mild stress, general wellness concerns
-- moderate: Anxiety, depression symptoms, relationship issues, sleep problems
-- high: Severe anxiety, depression, trauma symptoms, major life crisis  
-- crisis: Suicidal ideation, self-harm, immediate danger
+Triage guide:
+- low: mild stress, everyday worries
+- moderate: anxiety, low mood, sleep issues, relationship strain
+- high: severe anxiety/depression, trauma, major crisis, panic attacks
+- crisis: suicidal ideation, self-harm, immediate danger → ALWAYS include 988 as first resource`
 
-Always include 3-5 resources relevant to their situation. Include at least one hotline if level is "high" or "crisis".`
-
-  const userContent: GemmaMessage['content'] = imageBase64
+  const content: ContentPart[] = imageBase64
     ? [
-        {
-          type: 'image_url',
-          image_url: { url: `data:image/jpeg;base64,${imageBase64}` },
-        },
-        {
-          type: 'text',
-          text: userInput || 'Please analyze this image and the emotions/mental health concerns visible.',
-        },
+        { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${imageBase64}` } },
+        { type: 'text', text: userInput || 'Please analyze this image for emotional and mental health context.' },
       ]
-    : userInput
+    : [{ type: 'text', text: userInput }]
 
   const messages: GemmaMessage[] = [
-    { role: 'system', content: systemPrompt },
-    { role: 'user', content: userContent },
+    { role: 'system', content: system },
+    { role: 'user', content: content },
   ]
 
-  const response = await callGemma4(messages, apiKey)
-
-  // Parse JSON from response
-  const jsonMatch = response.match(/\{[\s\S]*\}/)
-  if (!jsonMatch) throw new Error('Invalid response format from Gemma 4')
-
-  const parsed = JSON.parse(jsonMatch[0]) as AssessmentResult
-  return parsed
+  const raw = await callGemma(messages)
+  const match = raw.match(/\{[\s\S]*\}/)
+  if (!match) throw new Error('Gemma 4 returned an unexpected format. Please try again.')
+  return JSON.parse(match[0]) as AssessmentResult
 }
 
 export async function continueConversation(
-  conversationHistory: GemmaMessage[],
+  history: GemmaMessage[],
   userMessage: string,
-  triageLevel: TriageLevel,
-  apiKey: string
+  triageLevel: TriageLevel
 ): Promise<string> {
-  const systemPrompt = `You are MindBridge, a compassionate mental health support AI powered by Gemma 4.
-The user's current triage level is: ${triageLevel}. 
+  const system = `You are MindBridge, a compassionate mental health support AI powered by Gemma 4.
+Current triage level: ${triageLevel}.
 
-Continue providing warm, empathetic support. Keep responses concise (2-4 paragraphs max).
-- Validate their feelings before offering advice
-- Ask clarifying questions to better understand
-- Gently suggest professional help when appropriate
-- If triage level is "crisis", prioritize connecting them to immediate help (988 Suicide & Crisis Lifeline)
-- Use "I" statements to show you're listening: "It sounds like...", "I hear that..."
-- Never minimize their experience
+Guidelines:
+- Keep responses concise (2-3 paragraphs max) and warm
+- Always validate feelings first: "It sounds like...", "I hear that..."
+- Ask one clarifying question per response
+- For "high" or "crisis": gently redirect to professional help + crisis lines
+- Crisis level: prioritize 988 Suicide & Crisis Lifeline in every response
+- You are a bridge to professional care, not a replacement
 
-You are NOT a replacement for professional mental health care. Remind them of this gently when relevant.`
+Never minimize. Never lecture. Just listen, reflect, and guide.`
 
   const messages: GemmaMessage[] = [
-    { role: 'system', content: systemPrompt },
-    ...conversationHistory,
+    { role: 'system', content: system },
+    ...history,
     { role: 'user', content: userMessage },
   ]
 
-  return await callGemma4(messages, apiKey)
+  return await callGemma(messages)
 }

@@ -1,6 +1,6 @@
 {
-  "name": "gemma4-mental-health",
-  "version": "0.1.0",
+  "name": "mindbridge-v2",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -12,11 +12,9 @@
     "next": "14.2.3",
     "react": "^18",
     "react-dom": "^18",
-    "openai": "^4.47.1",
     "react-dropzone": "^14.2.3",
-    "framer-motion": "^11.2.10",
-    "lucide-react": "^0.383.0",
     "react-markdown": "^9.0.1",
+    "lucide-react": "^0.383.0",
     "clsx": "^2.1.1"
   },
   "devDependencies": {

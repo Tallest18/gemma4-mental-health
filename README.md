@@ -1,152 +1,99 @@
 # MindBridge 🌿
 ### Mental Health First Responder AI — Powered by Gemma 4
 
-> *Built for the [Gemma 4 Challenge on DEV.to](https://dev.to/challenges/gemma4)*
-
-MindBridge is an empathetic, private mental health first responder app that uses **Gemma 4's 31B dense model** to listen, assess, and connect people experiencing mental health challenges with the right resources — instantly and free.
-
 ---
 
-## 🎯 The Problem
-
-Mental health crises don't wait for business hours. Over 970 million people worldwide live with a mental health disorder, yet access to professional help remains out of reach for billions due to cost, stigma, waitlists, and geography. In the critical moments when someone is struggling, they often have nowhere to turn.
-
-## 💡 The Solution
-
-MindBridge acts as a **mental health first responder** — not a replacement for therapy, but a compassionate bridge. It:
-
-- **Listens** without judgment using Gemma 4's advanced language understanding
-- **Assesses** severity with a structured triage system (low → moderate → high → crisis)
-- **Analyzes multimodal input** — users can share journal entries, artwork, or any image alongside text
-- **Connects** people to appropriate resources (hotlines, apps, exercises, online therapy)
-- **Continues the conversation** with an empathetic chat interface
-
-## 🤖 Why Gemma 4 31B?
-
-The **Gemma 4 31B dense model** was the deliberate choice for this project for several reasons:
-
-1. **Multimodal capability**: Users can upload images — a journal page, art, or anything expressive — and Gemma 4 analyzes the visual content alongside text, providing richer understanding that text-only models miss.
-
-2. **128K context window**: Enables long, ongoing conversations without losing context — crucial for mental health support where continuity matters deeply.
-
-3. **Advanced reasoning**: Mental health assessment requires nuanced understanding of emotional language, reading between the lines, and complex pattern recognition. Gemma 4's reasoning capabilities handle this well.
-
-4. **Privacy-first deployment**: Via OpenRouter's free tier, this can run without a paid subscription, making it accessible to anyone.
-
-5. **Responsible AI**: Gemma 4's safety training aligns with the sensitive nature of mental health conversations.
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-- Node.js 18+
-- A free [OpenRouter API key](https://openrouter.ai) (Gemma 4 31B is on the free tier)
-
-### Installation
+## 🚀 Quick Start (Local)
 
 ```bash
-git clone https://github.com/yourusername/mindbridge-gemma4
-cd gemma4-mental-health
+# 1. Install dependencies
 npm install
-```
 
-### Environment Setup
-
-```bash
+# 2. Set up your API key (only YOU need this — users never see it)
 cp .env.example .env.local
-# Edit .env.local with your values
-```
+# Edit .env.local and add your OpenRouter key
 
-### Run Locally
-
-```bash
+# 3. Run
 npm run dev
+# Open http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000)
-
 ---
 
-## 🏗️ Architecture
+## 🌍 Deploy to Vercel (Free — accessible worldwide)
 
-```
-├── src/
-│   ├── app/
-│   │   ├── page.tsx              # Main app with step-based flow
-│   │   ├── layout.tsx            # Root layout + fonts
-│   │   ├── globals.css           # Design system + CSS variables
-│   │   └── api/
-│   │       ├── assess/route.ts   # Initial assessment endpoint
-│   │       └── chat/route.ts     # Ongoing conversation endpoint
-│   ├── components/
-│   │   ├── AssessmentPanel.tsx   # Results display
-│   │   ├── ChatInterface.tsx     # Real-time chat
-│   │   ├── ImageUploader.tsx     # Drag-and-drop image input
-│   │   ├── ResourceCard.tsx      # Mental health resource cards
-│   │   └── TriageBadge.tsx       # Severity indicator
-│   └── lib/
-│       ├── gemma.ts              # Gemma 4 API integration
-│       └── types.ts              # TypeScript types
+### Step 1: Push to GitHub
+```bash
+git init
+git add .
+git commit -m "Initial MindBridge commit"
+git remote add origin https://github.com/YOUR_USERNAME/mindbridge
+git push -u origin main
 ```
 
-### Data Flow
+### Step 2: Deploy on Vercel
+1. Go to [vercel.com](https://vercel.com) and sign in with GitHub
+2. Click **"Add New Project"** → import your GitHub repo
+3. Before deploying, add your environment variable:
+   - Go to **Settings → Environment Variables**
+   - Add `OPENROUTER_API_KEY` = `sk-or-your-key-here`
+   - Add `NEXT_PUBLIC_APP_URL` = `https://your-app.vercel.app` (use actual URL after first deploy)
+4. Click **Deploy**
 
-1. User describes their mental state (text + optional image)
-2. **Gemma 4 31B** performs structured assessment → returns JSON with triage level, symptoms, coping strategies, resources
-3. Results displayed with appropriate urgency (crisis → immediate hotlines displayed)
-4. User continues conversation with empathetic Gemma 4-powered chat
-5. All data processed in memory — nothing stored
+Your app is now live worldwide — users just visit the URL, no setup needed!
 
----
-
-## 🛡️ Safety Design
-
-- **Crisis detection**: Any mention of self-harm/suicidal ideation triggers immediate display of crisis resources (988, Crisis Text Line)
-- **Professional boundaries**: System prompts explicitly position MindBridge as a bridge, not a therapist
-- **No data storage**: API keys stored only in browser memory; conversation data never persisted
-- **Trauma-informed language**: System prompts use trauma-informed communication principles
-
----
-
-## 📊 Triage Levels
-
-| Level | Description | Example |
-|-------|-------------|---------|
-| 🟢 Low | Mild stress, general wellness | Work stress, mild anxiety |
-| 🔵 Moderate | Anxiety, depression symptoms | Sleep problems, social withdrawal |
-| 🟠 High | Severe symptoms, major crisis | Panic attacks, trauma symptoms |
-| 🔴 Crisis | Immediate danger | Suicidal ideation, self-harm |
+### Step 3: Get your free OpenRouter API key
+1. Go to [openrouter.ai/keys](https://openrouter.ai/keys)
+2. Sign up (free)
+3. Create a key
+4. Add it to Vercel's environment variables (or `.env.local` for local dev)
+5. Gemma 4 31B is on OpenRouter's **free tier** — no credit card required
 
 ---
 
-## 🌍 Impact
+## 🔐 How the API Key Works
 
-Mental health issues affect **1 in 4 people** at some point in their lives. MindBridge democratizes access to:
-- Immediate, judgment-free support
-- Structured symptom awareness
-- Curated, verified resources
-- Ongoing emotional support
+```
+USER visits your website
+    ↓
+USER types how they feel (no key needed from them)
+    ↓
+YOUR SERVER calls Gemma 4 using YOUR key (stored in .env.local / Vercel)
+    ↓
+USER gets their assessment
+```
 
-Built with Gemma 4 because open models enable private, on-device deployments — critical for a domain where data sensitivity is paramount.
+**Users never see, enter, or need an API key.** It lives only on your server.
+
+---
+
+## 📁 Project Structure
+
+```
+src/
+├── app/
+│   ├── page.tsx              ← Main app (Landing, Check-in, Results, Chat)
+│   ├── layout.tsx            ← Root layout + fonts
+│   ├── globals.css           ← Design system
+│   └── api/
+│       ├── assess/route.ts   ← POST /api/assess (Gemma 4 assessment)
+│       └── chat/route.ts     ← POST /api/chat (ongoing conversation)
+├── components/
+│   ├── AssessmentPanel.tsx   ← Results display
+│   ├── ChatInterface.tsx     ← Real-time chat UI
+│   ├── ImageUploader.tsx     ← Drag-and-drop image input
+│   ├── ResourceCard.tsx      ← Mental health resource cards
+│   └── TriageBadge.tsx       ← Severity level indicator
+└── lib/
+    ├── gemma.ts              ← Gemma 4 API (server-side only)
+    └── types.ts              ← TypeScript types
+```
 
 ---
 
 ## ⚠️ Disclaimer
 
-MindBridge is an AI-powered support tool, **not a medical service**. It is not a substitute for professional mental health care. If you are in crisis:
-
-- **US**: Call or text **988** (Suicide & Crisis Lifeline)
-- **US**: Text HOME to **741741** (Crisis Text Line)  
-- **International**: [findahelpline.com](https://findahelpline.com)
-- **Emergency**: Call **911** or your local emergency number
-
----
-
-## 📝 License
-
-MIT License — Open source, because mental health support should be accessible to everyone.
-
----
-
-*Made with 💚 for the Gemma 4 Challenge · Powered by Google's Gemma 4 31B via OpenRouter*
+MindBridge provides AI-powered emotional support — **not professional medical advice**.
+- In an emergency, call **911** or your local emergency number
+- US Crisis Line: call or text **988**
+- International: [findahelpline.com](https://findahelpline.com)

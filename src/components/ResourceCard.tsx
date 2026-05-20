@@ -1,74 +1,40 @@
 'use client'
-
 import { Resource } from '@/lib/types'
 import { Phone, Globe, Smartphone, Heart, Clock } from 'lucide-react'
 
-interface ResourceCardProps {
-  resource: Resource
-  index: number
+const type_cfg = {
+  hotline:  { icon: Phone,       color: '#b84040', label: 'Hotline' },
+  online:   { icon: Globe,       color: '#3a6fa8', label: 'Online' },
+  app:      { icon: Smartphone,  color: '#3d7a5a', label: 'App' },
+  exercise: { icon: Heart,       color: '#7a5a8a', label: 'Exercise' },
 }
 
-const typeConfig = {
-  hotline: { icon: Phone, color: '#c45830', label: 'Hotline' },
-  online: { icon: Globe, color: '#44719d', label: 'Online' },
-  app: { icon: Smartphone, color: '#5a825a', label: 'App' },
-  exercise: { icon: Heart, color: '#7d5a82', label: 'Exercise' },
-}
-
-export default function ResourceCard({ resource, index }: ResourceCardProps) {
-  const type = typeConfig[resource.type] || typeConfig.online
-  const Icon = type.icon
+export default function ResourceCard({ resource, index }: { resource: Resource; index: number }) {
+  const t = type_cfg[resource.type] ?? type_cfg.online
+  const Icon = t.icon
 
   return (
-    <div
-      className="card p-4 animate-fade-in-up"
-      style={{
-        animationDelay: `${index * 0.1}s`,
-        opacity: 0,
-      }}
-    >
+    <div className="card p-4 anim-fade-up" style={{ animationDelay: `${index * 0.08}s` }}>
       <div className="flex items-start gap-3">
-        <div
-          className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0"
-          style={{ background: `${type.color}15`, border: `1px solid ${type.color}30` }}
-        >
-          <Icon size={16} style={{ color: type.color }} />
+        <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+          style={{ background: `${t.color}14`, border: `1.5px solid ${t.color}28` }}>
+          <Icon size={17} style={{ color: t.color }} />
         </div>
-
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 flex-wrap">
-            <h4
-              className="font-medium text-sm"
-              style={{ fontFamily: 'var(--font-body)', color: 'var(--text-primary)' }}
-            >
-              {resource.name}
-            </h4>
-            <span
-              className="text-xs px-2 py-0.5 rounded-full"
-              style={{
-                background: `${type.color}12`,
-                color: type.color,
-                border: `1px solid ${type.color}25`,
-              }}
-            >
-              {type.label}
+          <div className="flex items-center gap-2 flex-wrap mb-0.5">
+            <span className="font-semibold text-sm" style={{ color: 'var(--ink)' }}>{resource.name}</span>
+            <span className="text-xs px-2 py-0.5 rounded-full font-medium"
+              style={{ background: `${t.color}12`, color: t.color, border: `1px solid ${t.color}22` }}>
+              {t.label}
             </span>
             {resource.available247 && (
-              <span className="text-xs flex items-center gap-1" style={{ color: 'var(--text-muted)' }}>
-                <Clock size={10} />
-                24/7
+              <span className="text-xs flex items-center gap-1" style={{ color: 'var(--ink-4)' }}>
+                <Clock size={10} /> 24/7
               </span>
             )}
           </div>
-
-          <p className="text-xs mt-1" style={{ color: 'var(--text-secondary)' }}>
-            {resource.description}
-          </p>
-
-          <p
-            className="text-xs mt-1.5 font-medium"
-            style={{ color: type.color, fontFamily: 'var(--font-mono)' }}
-          >
+          <p className="text-xs leading-relaxed" style={{ color: 'var(--ink-3)' }}>{resource.description}</p>
+          <p className="text-xs mt-1.5 font-semibold" style={{ color: t.color, fontFamily: 'var(--font-mono)' }}>
             {resource.contact}
           </p>
         </div>

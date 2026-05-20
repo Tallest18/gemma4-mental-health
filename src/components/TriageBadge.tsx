@@ -1,60 +1,22 @@
 'use client'
-
 import { TriageLevel } from '@/lib/types'
 
-interface TriageBadgeProps {
-  level: TriageLevel
-  className?: string
+const cfg: Record<TriageLevel, { label: string; color: string; bg: string; dot: string; border: string }> = {
+  low:      { label: 'Low — You\'re doing okay',      color: '#3d7a5a', bg: 'var(--green-light)',  dot: '#3d7a5a', border: 'rgba(61,122,90,0.3)' },
+  moderate: { label: 'Moderate — Let\'s talk',        color: '#3a6fa8', bg: 'var(--blue-light)',   dot: '#3a6fa8', border: 'rgba(58,111,168,0.3)' },
+  high:     { label: 'High — Support is important',   color: '#c47c2b', bg: 'var(--amber-light)',  dot: '#c47c2b', border: 'rgba(196,124,43,0.3)' },
+  crisis:   { label: 'Crisis — Get help now',          color: '#b84040', bg: 'var(--rose-light)',   dot: '#b84040', border: 'rgba(184,64,64,0.4)' },
 }
 
-const config: Record<TriageLevel, { label: string; color: string; bg: string; border: string; dot: string }> = {
-  low: {
-    label: 'Low Concern',
-    color: '#5a825a',
-    bg: 'rgba(90, 130, 90, 0.1)',
-    border: 'rgba(90, 130, 90, 0.3)',
-    dot: '#5a825a',
-  },
-  moderate: {
-    label: 'Moderate Concern',
-    color: '#44719d',
-    bg: 'rgba(68, 113, 157, 0.1)',
-    border: 'rgba(68, 113, 157, 0.3)',
-    dot: '#44719d',
-  },
-  high: {
-    label: 'High Concern',
-    color: '#c45830',
-    bg: 'rgba(196, 88, 48, 0.1)',
-    border: 'rgba(196, 88, 48, 0.3)',
-    dot: '#c45830',
-  },
-  crisis: {
-    label: 'Crisis — Get Help Now',
-    color: '#a33020',
-    bg: 'rgba(163, 48, 32, 0.12)',
-    border: 'rgba(163, 48, 32, 0.4)',
-    dot: '#a33020',
-  },
-}
-
-export default function TriageBadge({ level, className = '' }: TriageBadgeProps) {
-  const c = config[level]
-  const isUrgent = level === 'crisis'
-
+export default function TriageBadge({ level }: { level: TriageLevel }) {
+  const c = cfg[level]
   return (
     <span
-      className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium ${isUrgent ? 'animate-urgent' : ''} ${className}`}
-      style={{
-        color: c.color,
-        background: c.bg,
-        border: `1px solid ${c.border}`,
-      }}
+      className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-semibold ${level === 'crisis' ? 'anim-crisis' : ''}`}
+      style={{ color: c.color, background: c.bg, border: `1.5px solid ${c.border}` }}
     >
-      <span
-        className={`w-2 h-2 rounded-full ${isUrgent ? 'animate-breathe' : ''}`}
-        style={{ background: c.dot }}
-      />
+      <span className={`w-2 h-2 rounded-full flex-shrink-0 ${level === 'crisis' ? 'anim-breathe' : ''}`}
+        style={{ background: c.dot }} />
       {c.label}
     </span>
   )

@@ -1,175 +1,153 @@
 'use client'
-
 import { AssessmentResult } from '@/lib/types'
 import TriageBadge from './TriageBadge'
 import ResourceCard from './ResourceCard'
-import { CheckCircle, MessageCircle, AlertTriangle, Sparkles } from 'lucide-react'
+import { CheckCircle2, MessageCircle, AlertTriangle, Quote } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 
-interface AssessmentPanelProps {
+interface Props {
   assessment: AssessmentResult
   onStartChat: () => void
 }
 
-export default function AssessmentPanel({ assessment, onStartChat }: AssessmentPanelProps) {
+export default function AssessmentPanel({ assessment, onStartChat }: Props) {
   const isCrisis = assessment.triageLevel === 'crisis'
 
   return (
-    <div className="space-y-5 animate-fade-in-up">
-      {/* Crisis Alert */}
+    <div className="space-y-5">
+      {/* Crisis banner */}
       {isCrisis && (
-        <div
-          className="p-4 rounded-xl animate-urgent"
-          style={{
-            background: 'rgba(163, 48, 32, 0.08)',
-            border: '2px solid rgba(163, 48, 32, 0.4)',
-          }}
-        >
-          <div className="flex items-center gap-2 mb-2">
-            <AlertTriangle size={18} style={{ color: '#a33020' }} />
-            <span className="font-semibold text-sm" style={{ color: '#a33020' }}>
-              Immediate Support Available
+        <div className="rounded-2xl p-5 anim-crisis" style={{
+          background: 'var(--rose-light)',
+          border: '2px solid rgba(184,64,64,0.4)',
+        }}>
+          <div className="flex items-center gap-2 mb-3">
+            <AlertTriangle size={20} style={{ color: 'var(--rose)' }} />
+            <span className="font-bold text-base" style={{ fontFamily: 'var(--font-display)', color: 'var(--rose)' }}>
+              Immediate support is available right now
             </span>
           </div>
-          <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-            If you're in crisis right now, please reach out immediately:
-          </p>
-          <div className="mt-2 space-y-1">
-            <p className="font-mono text-sm font-bold" style={{ color: '#a33020' }}>
-              📞 988 Suicide & Crisis Lifeline — Call or text 988
-            </p>
-            <p className="font-mono text-sm font-bold" style={{ color: '#a33020' }}>
-              💬 Crisis Text Line — Text HOME to 741741
-            </p>
+          <p className="text-sm mb-3" style={{ color: 'var(--ink-2)' }}>Please reach out — you don't have to go through this alone:</p>
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <span className="text-lg">📞</span>
+              <span className="font-bold text-sm" style={{ color: 'var(--rose)', fontFamily: 'var(--font-mono)' }}>
+                988 — Suicide & Crisis Lifeline (call or text, US)
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-lg">💬</span>
+              <span className="font-bold text-sm" style={{ color: 'var(--rose)', fontFamily: 'var(--font-mono)' }}>
+                Text HOME to 741741 — Crisis Text Line
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-lg">🌍</span>
+              <span className="font-bold text-sm" style={{ color: 'var(--rose)', fontFamily: 'var(--font-mono)' }}>
+                findahelpline.com — International directory
+              </span>
+            </div>
           </div>
         </div>
       )}
 
-      {/* Triage Level */}
+      {/* Affirmation card */}
+      <div className="rounded-2xl p-5 anim-fade-up" style={{
+        background: 'linear-gradient(135deg, var(--green-light) 0%, #f0f7f3 100%)',
+        border: '1.5px solid rgba(61,122,90,0.2)',
+      }}>
+        <Quote size={18} style={{ color: 'var(--green)', marginBottom: 8, opacity: 0.7 }} />
+        <p style={{
+          fontFamily: 'var(--font-display)',
+          fontSize: '1.15rem',
+          fontStyle: 'italic',
+          color: 'var(--ink)',
+          lineHeight: 1.5,
+        }}>
+          {assessment.affirmation}
+        </p>
+      </div>
+
+      {/* Triage level */}
       <div className="flex items-center justify-between">
         <TriageBadge level={assessment.triageLevel} />
-        <span className="text-xs" style={{ color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
+        <span className="text-xs px-2 py-1 rounded-md" style={{
+          fontFamily: 'var(--font-mono)',
+          color: 'var(--ink-4)',
+          background: 'var(--bg-warm)',
+          border: '1px solid var(--border)',
+        }}>
           Gemma 4 · 31B
         </span>
       </div>
 
-      {/* Affirmation */}
-      <div
-        className="p-4 rounded-xl"
-        style={{
-          background: 'rgba(90, 130, 90, 0.07)',
-          border: '1px solid rgba(90, 130, 90, 0.2)',
-        }}
-      >
-        <div className="flex items-start gap-2">
-          <Sparkles size={16} style={{ color: 'var(--accent-sage)', marginTop: 2, flexShrink: 0 }} />
-          <p
-            className="text-sm italic"
-            style={{ fontFamily: 'var(--font-display)', fontSize: '1.05rem', color: 'var(--text-primary)' }}
-          >
-            "{assessment.affirmation}"
-          </p>
-        </div>
-      </div>
-
       {/* Summary */}
-      <div>
-        <h3
-          className="text-lg mb-2"
-          style={{ fontFamily: 'var(--font-display)', color: 'var(--text-primary)' }}
-        >
+      <div className="anim-fade-up" style={{ animationDelay: '0.1s' }}>
+        <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', color: 'var(--ink)', marginBottom: 8 }}>
           What I'm hearing
         </h3>
-        <div className="prose text-sm" style={{ color: 'var(--text-secondary)' }}>
+        <div className="prose text-sm" style={{ color: 'var(--ink-2)' }}>
           <ReactMarkdown>{assessment.summary}</ReactMarkdown>
         </div>
       </div>
 
-      {/* Symptoms Identified */}
+      {/* Symptoms */}
       {assessment.symptoms?.length > 0 && (
-        <div>
-          <h3
-            className="text-lg mb-3"
-            style={{ fontFamily: 'var(--font-display)', color: 'var(--text-primary)' }}
-          >
-            Patterns identified
+        <div className="anim-fade-up" style={{ animationDelay: '0.15s' }}>
+          <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', color: 'var(--ink)', marginBottom: 10 }}>
+            Patterns I noticed
           </h3>
           <div className="flex flex-wrap gap-2">
-            {assessment.symptoms.map((symptom, i) => (
-              <span
-                key={i}
-                className="text-xs px-3 py-1.5 rounded-full"
-                style={{
-                  background: 'var(--bg-secondary)',
-                  color: 'var(--text-secondary)',
-                  border: '1px solid var(--border)',
-                }}
-              >
-                {symptom}
+            {assessment.symptoms.map((s, i) => (
+              <span key={i} className="text-xs px-3 py-1.5 rounded-full font-medium"
+                style={{ background: 'var(--bg-warm)', color: 'var(--ink-2)', border: '1px solid var(--border)' }}>
+                {s}
               </span>
             ))}
           </div>
         </div>
       )}
 
-      {/* Coping Strategies */}
+      {/* Coping strategies */}
       {assessment.copingStrategies?.length > 0 && (
-        <div>
-          <h3
-            className="text-lg mb-3"
-            style={{ fontFamily: 'var(--font-display)', color: 'var(--text-primary)' }}
-          >
-            Grounding strategies
+        <div className="anim-fade-up" style={{ animationDelay: '0.2s' }}>
+          <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', color: 'var(--ink)', marginBottom: 10 }}>
+            Things that can help right now
           </h3>
-          <ul className="space-y-2">
+          <div className="space-y-2.5">
             {assessment.copingStrategies.map((strategy, i) => (
-              <li key={i} className="flex items-start gap-2.5">
-                <CheckCircle
-                  size={16}
-                  style={{ color: 'var(--accent-sage)', marginTop: 2, flexShrink: 0 }}
-                />
-                <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-                  {strategy}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {/* Resources */}
-      {assessment.resources?.length > 0 && (
-        <div>
-          <h3
-            className="text-lg mb-3"
-            style={{ fontFamily: 'var(--font-display)', color: 'var(--text-primary)' }}
-          >
-            Recommended resources
-          </h3>
-          <div className="space-y-3">
-            {assessment.resources.map((resource, i) => (
-              <ResourceCard key={i} resource={resource} index={i} />
+              <div key={i} className="flex items-start gap-3 p-3 rounded-xl"
+                style={{ background: 'var(--green-light)', border: '1px solid rgba(61,122,90,0.15)' }}>
+                <CheckCircle2 size={16} style={{ color: 'var(--green)', marginTop: 1, flexShrink: 0 }} />
+                <span className="text-sm" style={{ color: 'var(--ink-2)' }}>{strategy}</span>
+              </div>
             ))}
           </div>
         </div>
       )}
 
-      {/* Continue to Chat */}
-      <button
-        onClick={onStartChat}
-        className="btn-primary w-full py-3 flex items-center justify-center gap-2 text-sm"
-      >
-        <MessageCircle size={16} />
-        Continue talking with MindBridge
-      </button>
+      {/* Resources */}
+      {assessment.resources?.length > 0 && (
+        <div className="anim-fade-up" style={{ animationDelay: '0.25s' }}>
+          <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', color: 'var(--ink)', marginBottom: 10 }}>
+            Resources for you
+          </h3>
+          <div className="space-y-3">
+            {assessment.resources.map((r, i) => <ResourceCard key={i} resource={r} index={i} />)}
+          </div>
+        </div>
+      )}
 
-      {/* Disclaimer */}
-      <p
-        className="text-xs text-center leading-relaxed"
-        style={{ color: 'var(--text-muted)' }}
-      >
-        {assessment.disclamer || 'MindBridge provides AI support, not professional medical advice. For emergencies, call 911 or your local emergency number.'}
-      </p>
+      {/* CTA */}
+      <div className="pt-2 anim-fade-up" style={{ animationDelay: '0.3s' }}>
+        <button onClick={onStartChat} className="btn btn-primary w-full py-3.5 text-base">
+          <MessageCircle size={18} />
+          Keep talking with MindBridge
+        </button>
+        <p className="text-xs text-center mt-3" style={{ color: 'var(--ink-4)', lineHeight: 1.6 }}>
+          {assessment.disclaimer ?? 'MindBridge provides AI-powered emotional support — not professional medical advice. In an emergency, please call 911 or your local emergency number.'}
+        </p>
+      </div>
     </div>
   )
 }
