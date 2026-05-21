@@ -169,7 +169,7 @@ export default function ChatInterface({ initialMessages, triageLevel }: Props) {
           borderTop: '1px solid rgba(184,64,64,0.2)',
           flexShrink: 0,
         }}>
-          If you're in immediate danger — call <strong>112</strong> or <strong>911</strong>
+          If you're in immediate danger — call <strong>988</strong> or <strong>911</strong>
         </div>
       )}
 
@@ -202,7 +202,7 @@ export default function ChatInterface({ initialMessages, triageLevel }: Props) {
           </button>
         </div>
         <p style={{ fontSize: 11, color: 'var(--ink-4)', marginTop: 6, textAlign: 'center', fontFamily: 'var(--font-mono)' }}>
-          Powered by Mindbridge · Not a substitute for professional care
+          Powered by Gemma 4 · Not a substitute for professional care
         </p>
       </div>
     </div>

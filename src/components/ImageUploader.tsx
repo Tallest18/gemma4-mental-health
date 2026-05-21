@@ -48,7 +48,7 @@ export default function ImageUploader({ onImageSelect, selectedImage }: Props) {
         <div className="flex items-center gap-1 font-semibold" style={{ color: 'var(--green)' }}>
           <ScanEye size={12} /> Image attached
         </div>
-        <div>MindBridge will analyze it alongside your words</div>
+        <div>Gemma 4 will analyze it alongside your words</div>
       </div>
     </div>
   )
